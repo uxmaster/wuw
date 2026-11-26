@@ -24,12 +24,12 @@ _wuw
 COMP_WORDS=(wuw sshguard '')
 COMP_CWORD=2
 _wuw
-[[ ${COMPREPLY[*]} == l ]]
+[[ ${COMPREPLY[*]} == 'l m' ]]
 
 COMP_WORDS=(wuw -n 20 sshguard '')
 COMP_CWORD=4
 _wuw
-[[ ${COMPREPLY[*]} == l ]]
+[[ ${COMPREPLY[*]} == 'l m' ]]
 
 COMP_WORDS=(wuw sshguard l '')
 COMP_CWORD=3

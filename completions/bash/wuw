@@ -39,7 +39,7 @@ _wuw()
     done
 
     if (( service_seen )); then
-        (( service_seen == 1 )) && COMPREPLY=( $(compgen -W l -- "$cur") )
+        (( service_seen == 1 )) && COMPREPLY=( $(compgen -W 'l m' -- "$cur") )
         return 0
     fi
     COMPREPLY=( $(compgen -W "$(_wuw_service_names)" -- "$cur") )

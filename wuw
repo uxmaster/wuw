@@ -9,7 +9,7 @@ LINES=
 LOG_MODE=
 
 usage() {
-    echo "usage: wuw [-n lines] SERVICE [l]
+    echo "usage: wuw [-n lines] SERVICE [l|m]
        wuw --list-services" >&2
     exit 2
 }
@@ -489,7 +489,16 @@ maybe_tai64nlocal() {
 }
 
 page_logs() {
-    _log=$(find_log_file "$SVC" "$UNIT_PATH")
+    if [ "$LOG_MODE" = m ]; then
+        _log=${WUW_ROOT:-}
+        _log=${_log%/}/var/log/$SVC/mainlog
+        [ -f "$_log" ] && [ -r "$_log" ] || {
+            echo "wuw: no readable /var/log/$SVC/mainlog" >&2
+            exit 1
+        }
+    else
+        _log=$(find_log_file "$SVC" "$UNIT_PATH")
+    fi
     [ -n "$_log" ] || {
         echo "wuw: no readable per-service log for $SVC" >&2
         exit 1
@@ -507,10 +516,15 @@ page_logs() {
                 set -- "$@" "$_f"
             done
             ;;
+        */mainlog)
+            if [ -f "$_log.1" ] && [ -r "$_log.1" ]; then
+                set -- "$_log.1"
+            fi
+            ;;
     esac
     set -- "$@" "$_log"
 
-    # Start at EOF of current, the last file in chronological order.
+    # Start at EOF of the newest file, the last in chronological order.
     # Secure mode prevents shell/editor escapes after automatic sudo elevation.
     unset LINES
     LESSSECURE=1 LESSSECURE_ALLOW= LESSNOCONFIG= exec less -n --follow-name ++G "+$#:x" -- "$@"
@@ -762,7 +776,7 @@ run_as_root() {
     esac
 
     set -- "$SVC"
-    [ "$LOG_MODE" != l ] || set -- "$@" l
+    [ -z "$LOG_MODE" ] || set -- "$@" "$LOG_MODE"
     [ -z "$LINES" ] || set -- -n "$LINES" "$@"
     exec sudo -- "$_self" "$@"
 }
@@ -788,7 +802,10 @@ case "${1:-}" in
         ;;
 esac
 
-[ $# -eq 1 ] || { [ $# -eq 2 ] && [ "$2" = l ] || usage; }
+case "$#:${2:-}" in
+    1:|2:l|2:m) ;;
+    *) usage ;;
+esac
 
 setup_colors
 
@@ -796,8 +813,14 @@ SVC=${1%.service}
 LOG_MODE=${2:-}
 
 case "$SVC" in
-    ''|*/*) usage ;;
+    ''|.|..|*/*) usage ;;
 esac
+
+# The main log is a plain file on every init system.
+if [ "$LOG_MODE" = m ]; then
+    run_as_root
+    page_logs
+fi
 
 SV_BIN=$(command -v sv 2>/dev/null)
 

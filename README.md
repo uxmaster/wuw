@@ -42,7 +42,7 @@ sudo apt install wuw
 ## Usage
 
 ```text
-wuw [-n lines] SERVICE [l]
+wuw [-n lines] SERVICE [l|m]
 wuw --list-services
 ```
 
@@ -53,6 +53,7 @@ wuw ssh
 wuw mysql
 wuw -n 30 sshguard
 wuw mysql l
+wuw exim4 m
 ```
 
 Service names are completed dynamically in Bash, Zsh, and Fish from available
@@ -66,6 +67,9 @@ an older file and `:n` for a newer one. Scrolling stays within the selected
 file.
 Press `Shift+F` to watch new entries, `Ctrl+C` to stop watching, and `q` to
 quit. Following `current` reopens it when the logger rotates it.
+
+Append `m` instead to browse `/var/log/SERVICE/mainlog` the same way, on any
+init system. Its previous rotation, `mainlog.1`, is available with `:p`.
 
 Files are opened directly, without concatenating the history or counting
 all its lines. Log browsing requires a readable per-service log; shared
@@ -184,7 +188,7 @@ sudo visudo -f /etc/sudoers.d/wuw-adm
 Enter these two lines:
 
 ```sudoers
-Cmnd_Alias WUW_STATUS = /usr/bin/wuw ^([A-Za-z0-9_][A-Za-z0-9_.@:+-]*|-n [0-9]+ [A-Za-z0-9_][A-Za-z0-9_.@:+-]*)( l)?$
+Cmnd_Alias WUW_STATUS = /usr/bin/wuw ^([A-Za-z0-9_][A-Za-z0-9_.@:+-]*|-n [0-9]+ [A-Za-z0-9_][A-Za-z0-9_.@:+-]*)( [lm])?$
 %adm ALL=(root) NOPASSWD: NOSETENV: WUW_STATUS
 ```
 

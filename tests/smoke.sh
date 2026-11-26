@@ -163,6 +163,47 @@ output=$(SVC=web page_logs)
 --
 $root/var/log/web/error.log" ]
 
+mkdir -p "$root/var/log/exim4"
+printf 'today\n' >"$root/var/log/exim4/mainlog"
+output=$(SVC=exim4 LOG_MODE=m page_logs)
+[ "$output" = "secure=1 allow= config=
+-n
+--follow-name
+++G
++1:x
+--
+$root/var/log/exim4/mainlog" ]
+printf 'yesterday\n' >"$root/var/log/exim4/mainlog.1"
+: >"$root/var/log/exim4/mainlog.2.gz"
+output=$(SVC=exim4 LOG_MODE=m page_logs)
+[ "$output" = "secure=1 allow= config=
+-n
+--follow-name
+++G
++2:x
+--
+$root/var/log/exim4/mainlog.1
+$root/var/log/exim4/mainlog" ]
+# m reads the file directly, even on a systemd host.
+mkdir -p "$root/run/systemd/system"
+output=$(
+    set +e
+    id() { printf '0\n'; }
+    systemctl() { exit 9; }
+    set -- exim4.service m
+    . "$base/wuw"
+)
+rmdir "$root/run/systemd/system"
+[ "$output" = "yesterday
+today" ]
+if (SVC=web LOG_MODE=m page_logs) >"$root/output" 2>"$root/error"; then
+    echo 'missing main log must fail' >&2
+    exit 1
+else
+    [ "$?" -eq 1 ]
+fi
+grep -q 'no readable /var/log/web/mainlog' "$root/error"
+
 if (SVC=missing page_logs) >"$root/output" 2>"$root/error"; then
     echo 'missing logs must fail' >&2
     exit 1
@@ -187,6 +228,14 @@ $base/tests/smoke.sh
 30
 proxy
 l" ]
+output=$(
+    id() { printf '1000\n'; }
+    LOG_MODE=m run_as_root
+)
+[ "$output" = "--
+$base/tests/smoke.sh
+proxy
+m" ]
 unset WUW_ROOT
 
 # SysV boot tasks can be enabled in rcS.d without running a daemon.
@@ -224,7 +273,7 @@ printf '%s\n' "$output" | grep -Fq "Main PID: $$ "
 printf '%s\n' "$output" | grep -Fq "Group: /sysv/$svc"
 case "$output" in *PGID*) exit 1 ;; esac
 
-for args in 'proxy x' 'proxy l extra' '-n nope proxy l'; do
+for args in 'proxy x' 'proxy l extra' 'proxy m extra' '-n nope proxy l' '.. m' '..service m'; do
     if "$base/wuw" $args >"$root/output" 2>&1; then
         echo "invalid arguments must fail: $args" >&2
         exit 1

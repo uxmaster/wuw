@@ -9,7 +9,7 @@ _wuw()
         '(-n --list-services 1)'{-h,--help}'[display usage]' \
         '(-h --help --list-services 1)-n+[number of recent log lines]:lines:' \
         '(-h --help --list-services)1:service:->services' \
-        '(-h --help --list-services)2:action:(l)'
+        '(-h --help --list-services)2:action:(l m)'
 
     if [[ $state == services ]]; then
         services=("${(@f)$(command wuw --list-services 2>/dev/null)}")

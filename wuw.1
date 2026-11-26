@@ -1,11 +1,11 @@
-.TH WUW 1 "November 2026" "wuw 1.0.13" "User Commands"
+.TH WUW 1 "November 2026" "wuw 1.1.0" "User Commands"
 .SH NAME
 wuw \- show what is happening with a runit or SysV service
 .SH SYNOPSIS
 .B wuw
 .RB [ \-n " lines" ]
 .I service
-.RB [ l ]
+.RB [ l | m ]
 .br
 .B wuw \-\-list-services
 .SH DESCRIPTION
@@ -54,6 +54,15 @@ to follow new entries,
 to stop following, and
 .B q
 to quit. Following reopens the current file after rotation.
+.PP
+Append
+.B m
+instead to browse
+.I /var/log/SERVICE/mainlog
+the same way, on any init system. Its previous rotation,
+.IR mainlog.1 ,
+is available with
+.BR :p .
 .PP
 Files are opened directly without concatenating the history or counting
 all lines. Shared syslog files are not scanned in this mode, and timestamps

@@ -35,3 +35,5 @@ complete -c wuw -f -n '__wuw_needs_argument 0' \
     -a '(__wuw_service_names)' -d 'Service'
 complete -c wuw -f -n '__wuw_needs_argument 1' \
     -a l -d 'Browse service logs in less'
+complete -c wuw -f -n '__wuw_needs_argument 1' \
+    -a m -d 'Browse /var/log/SERVICE/mainlog in less'
